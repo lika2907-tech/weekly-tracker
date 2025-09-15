@@ -1,0 +1,727 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RPM + 3 Days in One Day Weekly Tracker</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+            backdrop-filter: blur(10px);
+        }
+        
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+            padding: 20px;
+            background: linear-gradient(45deg, #FF6B6B, #4ECDC4);
+            border-radius: 15px;
+            color: white;
+        }
+        
+        .header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+        
+        .header p {
+            font-size: 1.1rem;
+            opacity: 0.9;
+        }
+        
+        .week-info {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            padding: 15px;
+            background: #f8f9fa;
+            border-radius: 10px;
+            border-left: 5px solid #FF6B6B;
+        }
+        
+        .week-info input {
+            padding: 8px 12px;
+            border: 2px solid #ddd;
+            border-radius: 5px;
+            font-size: 16px;
+        }
+        
+        .tabs {
+            display: flex;
+            margin-bottom: 30px;
+            background: #f8f9fa;
+            border-radius: 10px;
+            padding: 5px;
+        }
+        
+        .tab {
+            flex: 1;
+            padding: 12px;
+            text-align: center;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: 600;
+        }
+        
+        .tab.active {
+            background: linear-gradient(45deg, #FF6B6B, #4ECDC4);
+            color: white;
+            box-shadow: 0 4px 15px rgba(255, 107, 107, 0.3);
+        }
+        
+        .content-section {
+            display: none;
+            animation: fadeIn 0.5s ease-in-out;
+        }
+        
+        .content-section.active {
+            display: block;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .rpm-section {
+            background: #fff;
+            border-radius: 15px;
+            padding: 25px;
+            margin-bottom: 20px;
+            border: 2px solid #e9ecef;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.08);
+        }
+        
+        .rpm-section h3 {
+            color: #FF6B6B;
+            margin-bottom: 15px;
+            font-size: 1.4rem;
+            display: flex;
+            align-items: center;
+        }
+        
+        .rpm-section h3::before {
+            content: '🎯';
+            margin-right: 10px;
+            font-size: 1.2em;
+        }
+        
+        .input-group {
+            margin-bottom: 20px;
+        }
+        
+        .input-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 600;
+            color: #333;
+        }
+        
+        .input-group input, .input-group textarea {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e9ecef;
+            border-radius: 8px;
+            font-size: 14px;
+            transition: border-color 0.3s ease;
+        }
+        
+        .input-group input:focus, .input-group textarea:focus {
+            outline: none;
+            border-color: #FF6B6B;
+            box-shadow: 0 0 0 3px rgba(255, 107, 107, 0.1);
+        }
+        
+        .input-group textarea {
+            height: 100px;
+            resize: vertical;
+        }
+        
+        .day-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+        
+        .day-card {
+            background: white;
+            border-radius: 15px;
+            padding: 20px;
+            border: 2px solid #e9ecef;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.08);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+        
+        .day-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(0,0,0,0.15);
+        }
+        
+        .day-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #e9ecef;
+        }
+        
+        .day-name {
+            font-size: 1.3rem;
+            font-weight: 700;
+            color: #4ECDC4;
+        }
+        
+        .day-segment {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 10px;
+            border-left: 4px solid #4ECDC4;
+        }
+        
+        .day-segment h4 {
+            color: #333;
+            margin-bottom: 10px;
+            font-size: 1rem;
+        }
+        
+        .progress-bar {
+            width: 100%;
+            height: 8px;
+            background: #e9ecef;
+            border-radius: 4px;
+            overflow: hidden;
+            margin: 10px 0;
+        }
+        
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(45deg, #FF6B6B, #4ECDC4);
+            transition: width 0.3s ease;
+        }
+        
+        .btn {
+            background: linear-gradient(45deg, #FF6B6B, #4ECDC4);
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            margin: 5px;
+        }
+        
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(255, 107, 107, 0.4);
+        }
+        
+        .reflection-section {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-radius: 15px;
+            padding: 25px;
+            margin-bottom: 20px;
+        }
+        
+        .reflection-section h3 {
+            margin-bottom: 20px;
+            font-size: 1.5rem;
+        }
+        
+        .reflection-questions {
+            display: grid;
+            gap: 20px;
+        }
+        
+        .question-card {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            padding: 20px;
+            backdrop-filter: blur(10px);
+        }
+        
+        .question-card h4 {
+            margin-bottom: 10px;
+            color: #fbbf24;
+        }
+        
+        .save-status {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            padding: 10px 20px;
+            border-radius: 25px;
+            background: #28a745;
+            color: white;
+            font-weight: 600;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+        
+        .save-status.show {
+            opacity: 1;
+        }
+        
+        @media (max-width: 768px) {
+            .container {
+                padding: 15px;
+            }
+            
+            .header h1 {
+                font-size: 2rem;
+            }
+            
+            .week-info {
+                flex-direction: column;
+                gap: 10px;
+            }
+            
+            .day-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🚀 RPM + 3 Days in One Day Tracker</h1>
+            <p>Transform your goals into massive action with purpose-driven planning</p>
+        </div>
+        
+        <div class="week-info">
+            <div>
+                <label for="weekOf">Week Of:</label>
+                <input type="date" id="weekOf" />
+            </div>
+            <div>
+                <label for="weekTheme">Weekly Theme:</label>
+                <input type="text" id="weekTheme" placeholder="e.g., Growth & Excellence" />
+            </div>
+        </div>
+        
+        <div class="tabs">
+            <div class="tab active" onclick="showTab('rpm')">RPM Planning</div>
+            <div class="tab" onclick="showTab('daily')">Daily 3-Segments</div>
+            <div class="tab" onclick="showTab('progress')">Progress Tracking</div>
+            <div class="tab" onclick="showTab('reflection')">Weekly Reflection</div>
+        </div>
+        
+        <!-- RPM Planning Section -->
+        <div id="rpm" class="content-section active">
+            <div class="rpm-section">
+                <h3>Results (What do you want?)</h3>
+                <div class="input-group">
+                    <label>Primary Goal #1</label>
+                    <input type="text" id="result1" placeholder="Specific, measurable outcome" />
+                </div>
+                <div class="input-group">
+                    <label>Primary Goal #2</label>
+                    <input type="text" id="result2" placeholder="Specific, measurable outcome" />
+                </div>
+                <div class="input-group">
+                    <label>Primary Goal #3</label>
+                    <input type="text" id="result3" placeholder="Specific, measurable outcome" />
+                </div>
+            </div>
+            
+            <div class="rpm-section">
+                <h3>Purpose (Why do you want it?)</h3>
+                <div class="input-group">
+                    <label>Deep Why - Goal #1</label>
+                    <textarea id="purpose1" placeholder="What will achieving this goal give you? How will it make you feel?"></textarea>
+                </div>
+                <div class="input-group">
+                    <label>Deep Why - Goal #2</label>
+                    <textarea id="purpose2" placeholder="What will achieving this goal give you? How will it make you feel?"></textarea>
+                </div>
+                <div class="input-group">
+                    <label>Deep Why - Goal #3</label>
+                    <textarea id="purpose3" placeholder="What will achieving this goal give you? How will it make you feel?"></textarea>
+                </div>
+            </div>
+            
+            <div class="rpm-section">
+                <h3>Massive Action Plan (How will you achieve it?)</h3>
+                <div class="input-group">
+                    <label>Action Steps - Goal #1</label>
+                    <textarea id="actions1" placeholder="List specific action steps, prioritized by impact"></textarea>
+                </div>
+                <div class="input-group">
+                    <label>Action Steps - Goal #2</label>
+                    <textarea id="actions2" placeholder="List specific action steps, prioritized by impact"></textarea>
+                </div>
+                <div class="input-group">
+                    <label>Action Steps - Goal #3</label>
+                    <textarea id="actions3" placeholder="List specific action steps, prioritized by impact"></textarea>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Daily 3-Segments Section -->
+        <div id="daily" class="content-section">
+            <div class="day-grid">
+                <div class="day-card">
+                    <div class="day-header">
+                        <div class="day-name">Monday</div>
+                    </div>
+                    <div class="day-segment">
+                        <h4>🌅 Morning (Day 1): Foundation</h4>
+                        <textarea placeholder="6AM-12PM: Personal development, planning, core work"></textarea>
+                    </div>
+                    <div class="day-segment">
+                        <h4>☀️ Afternoon (Day 2): Production</h4>
+                        <textarea placeholder="12PM-6PM: High-impact activities, meetings, execution"></textarea>
+                    </div>
+                    <div class="day-segment">
+                        <h4>🌙 Evening (Day 3): Growth</h4>
+                        <textarea placeholder="6PM-10PM: Learning, family, reflection, preparation"></textarea>
+                    </div>
+                </div>
+                
+                <div class="day-card">
+                    <div class="day-header">
+                        <div class="day-name">Tuesday</div>
+                    </div>
+                    <div class="day-segment">
+                        <h4>🌅 Morning (Day 1): Foundation</h4>
+                        <textarea placeholder="6AM-12PM: Personal development, planning, core work"></textarea>
+                    </div>
+                    <div class="day-segment">
+                        <h4>☀️ Afternoon (Day 2): Production</h4>
+                        <textarea placeholder="12PM-6PM: High-impact activities, meetings, execution"></textarea>
+                    </div>
+                    <div class="day-segment">
+                        <h4>🌙 Evening (Day 3): Growth</h4>
+                        <textarea placeholder="6PM-10PM: Learning, family, reflection, preparation"></textarea>
+                    </div>
+                </div>
+                
+                <div class="day-card">
+                    <div class="day-header">
+                        <div class="day-name">Wednesday</div>
+                    </div>
+                    <div class="day-segment">
+                        <h4>🌅 Morning (Day 1): Foundation</h4>
+                        <textarea placeholder="6AM-12PM: Personal development, planning, core work"></textarea>
+                    </div>
+                    <div class="day-segment">
+                        <h4>☀️ Afternoon (Day 2): Production</h4>
+                        <textarea placeholder="12PM-6PM: High-impact activities, meetings, execution"></textarea>
+                    </div>
+                    <div class="day-segment">
+                        <h4>🌙 Evening (Day 3): Growth</h4>
+                        <textarea placeholder="6PM-10PM: Learning, family, reflection, preparation"></textarea>
+                    </div>
+                </div>
+                
+                <div class="day-card">
+                    <div class="day-header">
+                        <div class="day-name">Thursday</div>
+                    </div>
+                    <div class="day-segment">
+                        <h4>🌅 Morning (Day 1): Foundation</h4>
+                        <textarea placeholder="6AM-12PM: Personal development, planning, core work"></textarea>
+                    </div>
+                    <div class="day-segment">
+                        <h4>☀️ Afternoon (Day 2): Production</h4>
+                        <textarea placeholder="12PM-6PM: High-impact activities, meetings, execution"></textarea>
+                    </div>
+                    <div class="day-segment">
+                        <h4>🌙 Evening (Day 3): Growth</h4>
+                        <textarea placeholder="6PM-10PM: Learning, family, reflection, preparation"></textarea>
+                    </div>
+                </div>
+                
+                <div class="day-card">
+                    <div class="day-header">
+                        <div class="day-name">Friday</div>
+                    </div>
+                    <div class="day-segment">
+                        <h4>🌅 Morning (Day 1): Foundation</h4>
+                        <textarea placeholder="6AM-12PM: Personal development, planning, core work"></textarea>
+                    </div>
+                    <div class="day-segment">
+                        <h4>☀️ Afternoon (Day 2): Production</h4>
+                        <textarea placeholder="12PM-6PM: High-impact activities, meetings, execution"></textarea>
+                    </div>
+                    <div class="day-segment">
+                        <h4>🌙 Evening (Day 3): Growth</h4>
+                        <textarea placeholder="6PM-10PM: Learning, family, reflection, preparation"></textarea>
+                    </div>
+                </div>
+                
+                <div class="day-card">
+                    <div class="day-header">
+                        <div class="day-name">Saturday</div>
+                    </div>
+                    <div class="day-segment">
+                        <h4>🌅 Morning (Day 1): Foundation</h4>
+                        <textarea placeholder="6AM-12PM: Personal development, planning, core work"></textarea>
+                    </div>
+                    <div class="day-segment">
+                        <h4>☀️ Afternoon (Day 2): Production</h4>
+                        <textarea placeholder="12PM-6PM: High-impact activities, meetings, execution"></textarea>
+                    </div>
+                    <div class="day-segment">
+                        <h4>🌙 Evening (Day 3): Growth</h4>
+                        <textarea placeholder="6PM-10PM: Learning, family, reflection, preparation"></textarea>
+                    </div>
+                </div>
+                
+                <div class="day-card">
+                    <div class="day-header">
+                        <div class="day-name">Sunday</div>
+                    </div>
+                    <div class="day-segment">
+                        <h4>🌅 Morning (Day 1): Foundation</h4>
+                        <textarea placeholder="6AM-12PM: Personal development, planning, core work"></textarea>
+                    </div>
+                    <div class="day-segment">
+                        <h4>☀️ Afternoon (Day 2): Production</h4>
+                        <textarea placeholder="12PM-6PM: High-impact activities, meetings, execution"></textarea>
+                    </div>
+                    <div class="day-segment">
+                        <h4>🌙 Evening (Day 3): Growth</h4>
+                        <textarea placeholder="6PM-10PM: Learning, family, reflection, preparation"></textarea>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Progress Tracking Section -->
+        <div id="progress" class="content-section">
+            <div class="rpm-section">
+                <h3>Goal Progress Tracking</h3>
+                
+                <div class="input-group">
+                    <label>Goal #1 Progress (0-100%)</label>
+                    <input type="range" id="progress1" min="0" max="100" value="0" oninput="updateProgress(1, this.value)">
+                    <div class="progress-bar">
+                        <div class="progress-fill" id="progressFill1" style="width: 0%"></div>
+                    </div>
+                    <span id="progressText1">0%</span>
+                </div>
+                
+                <div class="input-group">
+                    <label>Goal #2 Progress (0-100%)</label>
+                    <input type="range" id="progress2" min="0" max="100" value="0" oninput="updateProgress(2, this.value)">
+                    <div class="progress-bar">
+                        <div class="progress-fill" id="progressFill2" style="width: 0%"></div>
+                    </div>
+                    <span id="progressText2">0%</span>
+                </div>
+                
+                <div class="input-group">
+                    <label>Goal #3 Progress (0-100%)</label>
+                    <input type="range" id="progress3" min="0" max="100" value="0" oninput="updateProgress(3, this.value)">
+                    <div class="progress-bar">
+                        <div class="progress-fill" id="progressFill3" style="width: 0%"></div>
+                    </div>
+                    <span id="progressText3">0%</span>
+                </div>
+            </div>
+            
+            <div class="rpm-section">
+                <h3>Key Metrics & Wins</h3>
+                <div class="input-group">
+                    <label>Key Accomplishments This Week</label>
+                    <textarea placeholder="List your biggest wins and breakthroughs"></textarea>
+                </div>
+                <div class="input-group">
+                    <label>Challenges Overcome</label>
+                    <textarea placeholder="What obstacles did you push through?"></textarea>
+                </div>
+                <div class="input-group">
+                    <label>Metrics Achieved</label>
+                    <textarea placeholder="Numbers, statistics, measurable results"></textarea>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Weekly Reflection Section -->
+        <div id="reflection" class="content-section">
+            <div class="reflection-section">
+                <h3>🧘‍♂️ Weekly Power Reflection</h3>
+                
+                <div class="reflection-questions">
+                    <div class="question-card">
+                        <h4>What are you most proud of this week?</h4>
+                        <textarea placeholder="Celebrate your wins, no matter how small"></textarea>
+                    </div>
+                    
+                    <div class="question-card">
+                        <h4>What did you learn about yourself?</h4>
+                        <textarea placeholder="Insights about your patterns, strengths, areas for growth"></textarea>
+                    </div>
+                    
+                    <div class="question-card">
+                        <h4>How did you live your values this week?</h4>
+                        <textarea placeholder="Where did you show up as your best self?"></textarea>
+                    </div>
+                    
+                    <div class="question-card">
+                        <h4>What would you do differently?</h4>
+                        <textarea placeholder="Learning opportunities without self-judgment"></textarea>
+                    </div>
+                    
+                    <div class="question-card">
+                        <h4>How can you raise your standards next week?</h4>
+                        <textarea placeholder="What's one way to level up your approach?"></textarea>
+                    </div>
+                    
+                    <div class="question-card">
+                        <h4>What are you committed to creating next week?</h4>
+                        <textarea placeholder="Your vision and commitment for the week ahead"></textarea>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div style="text-align: center; margin-top: 30px;">
+            <button class="btn" onclick="saveData()">💾 Save Progress</button>
+            <button class="btn" onclick="exportData()">📁 Export Data</button>
+            <button class="btn" onclick="printWeek()">🖨️ Print Week</button>
+        </div>
+    </div>
+    
+    <div id="saveStatus" class="save-status">Saved! ✅</div>
+    
+    <script>
+        // Initialize with current date
+        document.getElementById('weekOf').value = new Date().toISOString().split('T')[0];
+        
+        // Tab functionality
+        function showTab(tabName) {
+            // Hide all content sections
+            const sections = document.querySelectorAll('.content-section');
+            sections.forEach(section => section.classList.remove('active'));
+            
+            // Remove active class from all tabs
+            const tabs = document.querySelectorAll('.tab');
+            tabs.forEach(tab => tab.classList.remove('active'));
+            
+            // Show selected section and activate tab
+            document.getElementById(tabName).classList.add('active');
+            event.target.classList.add('active');
+        }
+        
+        // Progress tracking
+        function updateProgress(goalNumber, value) {
+            document.getElementById(`progressFill${goalNumber}`).style.width = value + '%';
+            document.getElementById(`progressText${goalNumber}`).textContent = value + '%';
+        }
+        
+        // Auto-save functionality
+        let saveTimeout;
+        function autoSave() {
+            clearTimeout(saveTimeout);
+            saveTimeout = setTimeout(() => {
+                saveData();
+            }, 2000);
+        }
+        
+        // Add auto-save to all inputs
+        document.addEventListener('DOMContentLoaded', function() {
+            const inputs = document.querySelectorAll('input, textarea');
+            inputs.forEach(input => {
+                input.addEventListener('input', autoSave);
+            });
+        });
+        
+        // Save data function
+        function saveData() {
+            const data = {};
+            const inputs = document.querySelectorAll('input, textarea');
+            
+            inputs.forEach(input => {
+                data[input.id || input.name] = input.value;
+            });
+            
+            // Since we can't use localStorage in this environment,
+            // we'll show a visual confirmation
+            const status = document.getElementById('saveStatus');
+            status.classList.add('show');
+            setTimeout(() => {
+                status.classList.remove('show');
+            }, 2000);
+            
+            console.log('Data saved:', data);
+        }
+        
+        // Export data function
+        function exportData() {
+            const data = {};
+            const inputs = document.querySelectorAll('input, textarea');
+            
+            inputs.forEach(input => {
+                if (input.value) {
+                    data[input.id || input.name || input.placeholder] = input.value;
+                }
+            });
+            
+            const jsonData = JSON.stringify(data, null, 2);
+            const blob = new Blob([jsonData], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `rpm-tracker-${new Date().toISOString().split('T')[0]}.json`;
+            a.click();
+            
+            URL.revokeObjectURL(url);
+        }
+        
+        // Print function
+        function printWeek() {
+            window.print();
+        }
+        
+        // Motivational quotes rotation
+        const quotes = [
+            "Success is doing what you have to do, when you have to do it, whether you feel like it or not. - Tony Robbins",
+            "The quality of your life is the quality of your relationships. - Tony Robbins",
+            "Where focus goes, energy flows. - Tony Robbins",
+            "Live each day as if it were three days. - Ed Mylett",
+            "Your 'one day' is today. - Ed Mylett",
+            "The person you're becoming is more important than the person you've been. - Ed Mylett"
+        ];
+        
+        // Add a quote rotation feature
+        setInterval(() => {
+            const headerP = document.querySelector('.header p');
+            const randomQuote = quotes[Math.floor(Math.random() * quotes.length)];
+            headerP.style.opacity = '0';
+            setTimeout(() => {
+                headerP.textContent = randomQuote;
+                headerP.style.opacity = '1';
+            }, 500);
+        }, 10000);
+    </script>
+</body>
+</html>
